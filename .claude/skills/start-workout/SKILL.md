@@ -35,11 +35,38 @@ Calculate next day:
 
 Parse `plan/current.md` to get the day name (e.g., "Upper Body 1", "Legs 1").
 
-Ask user to confirm:
+Ask user to confirm AND show all exercises for that day:
 ```
 Ready for Day [N] ([Name])?
+
+Exercises:
+1. Exercise Name - Sets × Reps
+2. Exercise Name - Sets × Reps
+   ...
+[X] exercises total
+
 (Or type a different day number)
 ```
+
+**Example:**
+```
+Ready for Day 3 (Chest and Back)?
+
+Exercises:
+1. Flat Barbell Bench Press - 4×6-10
+2. Bent Over T Bar Row - 4×6-10
+3. A1: Dumbbell Upright Row - 6×10-14 (superset)
+   A2: Rear Delt Machine - 6×10-14
+4. Pec Deck Chest Fly - 4×10-12
+5. Incline Dumbbell Bench Press - 4×10-12
+6. Supine Lat Pulldown - 3×10-12
+7. Seated Close Grip Row - 4×15-20
+8 exercises total
+
+(Or type a different day number)
+```
+
+This gives the user a full overview before they commit to the workout.
 
 ### Day Matching
 
@@ -104,26 +131,51 @@ Do A1 then immediately A2, rest, repeat.
 
 ### Collect Set Data
 
-For each set, show what they did last time and prompt:
+For each set, show what they did last time AND provide numbered quick-select options:
+
+**When previous data exists:**
 ```
 Set 1 (last: 185×10 @ 7):
+[1] 185×10 @ 7 (same)
+[2] 190×10 @ 7 (+5 lbs)
+[3] 180×10 @ 7 (-5 lbs)
+Or type custom:
 ```
 
-If no previous data exists:
+**When no previous data exists:**
 ```
 Set 1:
 ```
 
-User enters: `185x8@7` or `185 8 7` or similar
+**Quick-select options logic:**
+- **Option 1**: Same weight/reps/RPE as last time
+- **Option 2**: +5 lbs for compounds, +2.5 lbs for isolation exercises
+- **Option 3**: -5 lbs for compounds, -2.5 lbs for isolation exercises
+
+**Compound exercises** (use ±5 lbs): Bench Press, Squat, Deadlift, Row, Overhead Press, Pull-ups, Dips
+**Isolation exercises** (use ±2.5 lbs): Curls, Extensions, Lateral Raises, Flies, Face Pulls
+
+User can:
+- Type `1`, `2`, or `3` to quick-select
+- Type custom input: `185x8@7` or `185 8 7` or similar
 
 Parse using flexible pattern (see CLAUDE.md for parsing rules).
 
-After each set, brief acknowledgment with next set's previous data:
+**After each set**, brief acknowledgment, start rest timer, then show next set:
 ```
-185×8 @ 7 ✓  Set 2 (last: 185×9 @ 7):
+185×10 @ 7 ✓
+
+⏱️ Rest: 90s
+[Timer counts down: 89... 88... 87...]
+
+Set 2 (last: 185×9 @ 7):
+[1] 185×9 @ 7 (same)
+[2] 190×9 @ 7 (+5 lbs)
+[3] 180×9 @ 7 (-5 lbs)
+Or type custom:
 ```
 
-This helps the user know what to aim for and track progress set-by-set.
+This helps users log quickly and track progress set-by-set.
 
 ### Handle Special Cases
 
@@ -143,6 +195,36 @@ AMRAP set - how many reps?
 Rest-pause set. Enter as: reps + reps + reps
 (e.g., 12 + 4 + 3)
 ```
+
+### Rest Timer
+
+After each set (except the last set of an exercise), automatically start a 90-second rest timer:
+
+```
+185×10 @ 7 ✓
+
+⏱️ Rest: 90s
+```
+
+**Timer behavior:**
+- Counts down from 90 seconds
+- Display updates every 10-15 seconds to avoid spam: `75s... 60s... 45s... 30s... 15s...`
+- When timer completes, prompt for next set automatically
+- User can interrupt anytime by entering their next set early
+
+**Timer display format:**
+```
+⏱️ 90s → 75s → 60s → 45s → 30s → 15s → Ready!
+```
+
+**User commands during rest:**
+- **"skip timer"** or just enter next set data - Skip remaining rest time
+- **"rest 120"** - Extend rest to 120 seconds (or any number)
+- **"rest"** - Reset to 90 seconds
+
+**After exercises** (not between sets of same exercise):
+- No automatic timer - user controls when to start next exercise
+- Just show the next exercise info
 
 ### Progression Feedback
 
@@ -201,11 +283,22 @@ Track rep PRs at common ranges: 5, 8, 10, 12, 15 reps.
 
 ## Handling Commands
 
+**Set entry:**
+- **"1"**, **"2"**, **"3"** - Quick-select from numbered suggestions
+- **[weight]x[reps]@[rpe]** - Custom entry (e.g., `185x8@7`)
+
+**Navigation:**
 - **"skip"** - Skip current exercise, mark as skipped
 - **"done"** or **"finish"** - End workout early
 - **"back"** - Return to previous exercise
 - **"?"** - Show current exercise details and help
-- **"rest X"** - Note X minute rest (just acknowledge and continue)
+
+**Rest timer:**
+- **"skip timer"** - Skip remaining rest time (or just enter next set)
+- **"rest"** - Reset timer to 90 seconds
+- **"rest [X]"** - Set custom rest time (e.g., `rest 120` for 2 minutes)
+
+**Other:**
 - **"new plan"** - Start a new workout program (see Plan Management below)
 - **"edit plan"** - Make modifications to current plan
 - **"stats"** or **"summary"** - Show current week's volume summary
@@ -371,35 +464,73 @@ If user closes mid-workout:
 User: /start-workout
 
 Claude: Ready for Day 3 (Chest and Back)?
-(Or type a different day number)
+
+Exercises:
+1. Flat Barbell Bench Press - 4×6-10
+2. Bent Over T Bar Row - 4×6-10
+3. A1: Dumbbell Upright Row - 6×10-14 (superset)
+   A2: Rear Delt Machine - 6×10-14
+4. Pec Deck Chest Fly - 4×10-12
+5. Incline Dumbbell Bench Press - 4×10-12
+6. Supine Lat Pulldown - 3×10-12
+7. Seated Close Grip Row - 4×15-20
+8 exercises total
+
+(Or type a different day)
 
 User: yes
 
-Claude: **Lat Pulldown** - 4 sets × 10-12 reps
+Claude: **Flat Barbell Bench Press** - 4 sets × 6-10 reps
+Pause at bottom
 
-Set 1 (last: 150×11 @ 7):
+Set 1 (last: 135×10 @ 7):
+[1] 135×10 @ 7 (same)
+[2] 140×10 @ 7 (+5 lbs)
+[3] 130×10 @ 7 (-5 lbs)
+Or type custom:
 
-User: 150x12@6
+User: 2
 
-Claude: 150×12 @ 6 ✓  Set 2 (last: 150×11 @ 7):
+Claude: 140×10 @ 7 ✓
 
-User: 150x11@7
+⏱️ Rest: 90s → 75s → 60s → 45s → 30s → 15s → Ready!
 
-Claude: 150×11 @ 7 ✓  Set 3 (last: 150×10 @ 8):
+Set 2 (last: 135×10 @ 7):
+[1] 135×10 @ 7 (same)
+[2] 140×10 @ 7 (+5 lbs)
+[3] 130×10 @ 7 (-5 lbs)
+Or type custom:
 
-User: 150x10@7
+User: 140x9@8
 
-Claude: 150×10 @ 7 ✓  Set 4 (last: 150×10 @ 8):
+Claude: 140×9 @ 8 ✓
 
-User: 150x10@8
+⏱️ Rest: 90s → 75s → 60s → 45s → 30s → 15s → Ready!
 
-Claude: 150×10 @ 8 ✓
-All sets strong at RPE 7 avg. Try 155 next time.
+Set 3 (last: 135×10 @ 7):
+[1] 135×10 @ 7 (same)
+[2] 140×10 @ 7 (+5 lbs)
+[3] 130×10 @ 7 (-5 lbs)
+Or type custom:
 
-**Seated Cable Row** - 4 sets × 10-12 reps
-Superset with Face Pulls
+User: 1
 
-Set 1 (last: 140×11 @ 7):
+Claude: 135×10 @ 7 ✓
+
+⏱️ Rest: 90s → 75s → 60s...
+
+User: 135x10@7  [User enters early, skipping timer]
+
+Claude: 135×10 @ 7 ✓
+Nice work! Moved up to 140 on sets 1-2. Consider 140 across next time.
+
+**Bent Over T Bar Row** - 4 sets × 6-10 reps
+
+Set 1 (last: 100×10 @ 7):
+[1] 100×10 @ 7 (same)
+[2] 105×10 @ 7 (+5 lbs)
+[3] 95×10 @ 7 (-5 lbs)
+Or type custom:
 
 ...
 
@@ -407,8 +538,8 @@ Set 1 (last: 140×11 @ 7):
 
 Claude: Workout complete!
 
-5 exercises, avg RPE 7.1
-PR: Lat Pulldown 150×12 (was 11)
+8 exercises, avg RPE 7.3
+PR: Flat Barbell Bench Press 140×10 (was 135×10)
 
 Next up: Day 4 (Legs 2)
 
