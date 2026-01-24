@@ -262,17 +262,19 @@ When prompting for each set, provide numbered options based on previous session:
 
 ```
 Set 1 (last: 185×10 @ 7):
-[1] 185×10 @ 7 (same)
+[1] 185×10 @ 7 (same) ← default
 [2] 190×10 @ 7 (+5 lbs)
 [3] 180×10 @ 7 (-5 lbs)
-Or type custom:
 ```
 
 **Progression amounts for options:**
 - **Compound exercises** (±5 lbs): Bench, Squat, Deadlift, Row, Press, Pull-ups
 - **Isolation exercises** (±2.5 lbs): Curls, Extensions, Lateral Raises, Flies
 
-User can type `1`, `2`, or `3` to quick-select, or enter custom values.
+**Input options:**
+- **Press Enter** (empty) → Select option 1 (no typing needed)
+- Type `2` or `3` → Quick-select other options
+- Type custom → `185x8@7` when weight/reps/RPE changes
 
 ### Rest Timer
 
@@ -314,8 +316,9 @@ To find the last time an exercise was done:
 ## Commands During Workout
 
 **Set entry:**
-- `1`, `2`, `3` → Quick-select from numbered suggestions
-- `185x8@7` → Custom entry (any supported format)
+- `Enter` (empty) → Select option 1 / same as last time (no typing)
+- `2`, `3` → Quick-select other options
+- `185x8@7` → Custom entry when values change (any format works)
 
 **Navigation:**
 - `skip` → Skip current exercise, note as skipped

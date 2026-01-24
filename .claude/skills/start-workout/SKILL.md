@@ -136,10 +136,9 @@ For each set, show what they did last time AND provide numbered quick-select opt
 **When previous data exists:**
 ```
 Set 1 (last: 185×10 @ 7):
-[1] 185×10 @ 7 (same)
+[1] 185×10 @ 7 (same) ← default
 [2] 190×10 @ 7 (+5 lbs)
 [3] 180×10 @ 7 (-5 lbs)
-Or type custom:
 ```
 
 **When no previous data exists:**
@@ -148,7 +147,7 @@ Set 1:
 ```
 
 **Quick-select options logic:**
-- **Option 1**: Same weight/reps/RPE as last time
+- **Option 1**: Same weight/reps/RPE as last time **(DEFAULT - just press Enter)**
 - **Option 2**: +5 lbs for compounds, +2.5 lbs for isolation exercises
 - **Option 3**: -5 lbs for compounds, -2.5 lbs for isolation exercises
 
@@ -156,8 +155,9 @@ Set 1:
 **Isolation exercises** (use ±2.5 lbs): Curls, Extensions, Lateral Raises, Flies, Face Pulls
 
 User can:
-- Type `1`, `2`, or `3` to quick-select
-- Type custom input: `185x8@7` or `185 8 7` or similar
+- **Press Enter** (empty input) → Select option 1 (same as last time) - NO TYPING NEEDED
+- Type `2` or `3` → Quick-select other options
+- Type custom: `185x8@7` or `185 8 7`
 
 Parse using flexible pattern (see CLAUDE.md for parsing rules).
 
@@ -169,10 +169,9 @@ Parse using flexible pattern (see CLAUDE.md for parsing rules).
 [Timer counts down: 89... 88... 87...]
 
 Set 2 (last: 185×9 @ 7):
-[1] 185×9 @ 7 (same)
+[1] 185×9 @ 7 (same) ← default
 [2] 190×9 @ 7 (+5 lbs)
 [3] 180×9 @ 7 (-5 lbs)
-Or type custom:
 ```
 
 This helps users log quickly and track progress set-by-set.
@@ -284,7 +283,8 @@ Track rep PRs at common ranges: 5, 8, 10, 12, 15 reps.
 ## Handling Commands
 
 **Set entry:**
-- **"1"**, **"2"**, **"3"** - Quick-select from numbered suggestions
+- **Enter** (empty) - Select default option 1 (same as last time) - NO TYPING
+- **"2"**, **"3"** - Quick-select other options
 - **[weight]x[reps]@[rpe]** - Custom entry (e.g., `185x8@7`)
 
 **Navigation:**
@@ -484,10 +484,9 @@ Claude: **Flat Barbell Bench Press** - 4 sets × 6-10 reps
 Pause at bottom
 
 Set 1 (last: 135×10 @ 7):
-[1] 135×10 @ 7 (same)
+[1] 135×10 @ 7 (same) ← default
 [2] 140×10 @ 7 (+5 lbs)
 [3] 130×10 @ 7 (-5 lbs)
-Or type custom:
 
 User: 2
 
@@ -496,10 +495,9 @@ Claude: 140×10 @ 7 ✓
 ⏱️ Rest: 90s → 75s → 60s → 45s → 30s → 15s → Ready!
 
 Set 2 (last: 135×10 @ 7):
-[1] 135×10 @ 7 (same)
+[1] 135×10 @ 7 (same) ← default
 [2] 140×10 @ 7 (+5 lbs)
 [3] 130×10 @ 7 (-5 lbs)
-Or type custom:
 
 User: 140x9@8
 
@@ -508,18 +506,17 @@ Claude: 140×9 @ 8 ✓
 ⏱️ Rest: 90s → 75s → 60s → 45s → 30s → 15s → Ready!
 
 Set 3 (last: 135×10 @ 7):
-[1] 135×10 @ 7 (same)
+[1] 135×10 @ 7 (same) ← default
 [2] 140×10 @ 7 (+5 lbs)
 [3] 130×10 @ 7 (-5 lbs)
-Or type custom:
 
-User: 1
+User: [presses Enter]
 
 Claude: 135×10 @ 7 ✓
 
 ⏱️ Rest: 90s → 75s → 60s...
 
-User: 135x10@7  [User enters early, skipping timer]
+User: [presses Enter - skips timer AND selects default]
 
 Claude: 135×10 @ 7 ✓
 Nice work! Moved up to 140 on sets 1-2. Consider 140 across next time.
@@ -527,10 +524,9 @@ Nice work! Moved up to 140 on sets 1-2. Consider 140 across next time.
 **Bent Over T Bar Row** - 4 sets × 6-10 reps
 
 Set 1 (last: 100×10 @ 7):
-[1] 100×10 @ 7 (same)
+[1] 100×10 @ 7 (same) ← default
 [2] 105×10 @ 7 (+5 lbs)
 [3] 95×10 @ 7 (-5 lbs)
-Or type custom:
 
 ...
 
