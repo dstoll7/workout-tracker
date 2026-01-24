@@ -8,12 +8,15 @@ This repository is a workout tracking system designed to work with Claude Code f
 workout-tracker/
 ├── CLAUDE.md                    # This file - instructions for Claude
 ├── plan/
-│   └── program.md               # The workout program definition
+│   ├── current.md               # The active workout program
+│   └── archive/                 # Previous programs
+│       ├── ppl-v1.md
+│       └── upper-lower-2025.md
 ├── sessions/
 │   └── YYYY/
 │       └── MM/
 │           └── YYYY-MM-DD-dayN.md  # Individual workout sessions
-├── state.json                   # Tracks current state (last day, date)
+├── state.json                   # Tracks current state (plan, day, date)
 └── .claude/
     └── skills/
         └── start-workout/
@@ -26,14 +29,67 @@ workout-tracker/
 Tracks the current workout state:
 ```json
 {
+  "current_plan": "current",
+  "plan_started": "2026-01-24",
   "last_day": 1,
-  "last_date": "2026-01-24",
-  "program_version": "1.0"
+  "last_date": "2026-01-24"
 }
 ```
 
-### plan/program.md
-Contains the workout program in markdown format with tables for each day.
+- `current_plan`: Name of the plan file (without .md) in `plan/`
+- `plan_started`: When this plan was started
+- `last_day`: Last completed day number
+- `last_date`: Date of last workout
+
+### plan/current.md
+The active workout program in markdown format with tables for each day.
+
+### plan/archive/
+Previous programs are stored here with descriptive names. Useful for:
+- Returning to an old program
+- Comparing progress across different programs
+- Keeping a history of training approaches
+
+## Plan Management
+
+### Modifying the Current Plan
+Small tweaks (adding/removing exercises, changing rep ranges) can be made directly to `plan/current.md`. The session files will naturally reflect the changes.
+
+### Starting a New Plan
+When the user wants to start a completely new program:
+
+1. Archive the current plan:
+   ```bash
+   mv plan/current.md plan/archive/[descriptive-name].md
+   ```
+   Name it something memorable like `ppl-winter-2026.md` or `strength-block-1.md`
+
+2. Create the new plan at `plan/current.md`
+
+3. Reset or preserve state:
+   - **Fresh start**: Set `last_day: null` to begin at Day 1
+   - **Continue cycle**: Keep `last_day` if the new plan has the same structure
+
+4. Update state.json:
+   ```json
+   {
+     "current_plan": "current",
+     "plan_started": "[today]",
+     "last_day": null,
+     "last_date": "[previous date]"
+   }
+   ```
+
+### Switching Back to an Old Plan
+1. Archive current: `mv plan/current.md plan/archive/[name].md`
+2. Restore old: `cp plan/archive/[old-plan].md plan/current.md`
+3. Update `plan_started` in state.json
+
+### Plan File Naming Conventions
+Use descriptive names in archive:
+- `ppl-hypertrophy-2026-q1.md` - Program type + focus + time period
+- `strength-block-1.md` - Phase-based naming
+- `post-injury-rehab.md` - Context-based naming
 
 ## Parsing User Input
 

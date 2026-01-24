@@ -1,5 +1,6 @@
 {
+  "current_plan": "current",
+  "plan_started": null,
   "last_day": null,
-  "last_date": null,
-  "program_version": "1.0"
+  "last_date": null
 }
