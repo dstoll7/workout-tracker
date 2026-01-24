@@ -1,0 +1,194 @@
+# Workout Tracker - Claude Instructions
+
+This repository is a workout tracking system designed to work with Claude Code from mobile (Claude iOS app) and desktop.
+
+## Repository Structure
+
+```
+workout-tracker/
+├── CLAUDE.md                    # This file - instructions for Claude
+├── plan/
+│   └── program.md               # The workout program definition
+├── sessions/
+│   └── YYYY/
+│       └── MM/
+│           └── YYYY-MM-DD-dayN.md  # Individual workout sessions
+├── state.json                   # Tracks current state (last day, date)
+└── .claude/
+    └── skills/
+        └── start-workout/
+            └── SKILL.md         # The /start-workout skill
+```
+
+## Key Files
+
+### state.json
+Tracks the current workout state:
+```json
+{
+  "last_day": 1,
+  "last_date": "2026-01-24",
+  "program_version": "1.0"
+}
+```
+
+### plan/program.md
+Contains the workout program in markdown format with tables for each day.
+
+## Parsing User Input
+
+Users will enter weight/reps/RPE in various formats. Parse flexibly:
+
+| Input | Weight | Reps | RPE |
+|-------|--------|------|-----|
+| `185x8@7` | 185 | 8 | 7 |
+| `185 x 8 @ 7` | 185 | 8 | 7 |
+| `185 8 7` | 185 | 8 | 7 |
+| `185, 8, 7` | 185 | 8 | 7 |
+| `185x8` | 185 | 8 | (ask for RPE) |
+| `bw x 10 @ 6` | BW | 10 | 6 |
+| `bw+25 x 8 @ 7` | BW+25 | 8 | 7 |
+
+### Parsing Rules
+1. First number = weight (or "bw" for bodyweight)
+2. Second number = reps
+3. Third number = RPE (optional, prompt if missing)
+4. Ignore delimiters: `x`, `@`, `,`, spaces
+
+### Code Pattern for Parsing
+```javascript
+// Regex that handles all formats
+const pattern = /^(bw(?:\+\d+)?|\d+)\s*[x×,]?\s*(\d+)\s*[@,]?\s*(\d+(?:\.\d+)?)?$/i;
+const match = input.trim().match(pattern);
+if (match) {
+  const weight = match[1];
+  const reps = parseInt(match[2]);
+  const rpe = match[3] ? parseFloat(match[3]) : null;
+}
+```
+
+## Special Exercise Types
+
+### Supersets (A1/A2 notation)
+When exercises have A1/A2, B1/B2 prefixes, they're supersets:
+- Prompt for both exercises together
+- "Superset: Do Lat Pulldown, then immediately Seated Row"
+- Collect all sets for A1, then all sets for A2
+
+### Drop Sets
+When notes say "drop set" or "drop set on last set":
+- On the final set, prompt: "Drop set - enter each weight: (e.g., 100x10, 80x8, 60x10)"
+- Parse multiple weight/rep pairs
+- Store as: `100×10 → 80×8 → 60×10`
+
+### AMRAP (As Many Reps As Possible)
+When notes say "AMRAP":
+- Just track reps achieved
+- Format: "AMRAP set: reps achieved?"
+
+### Rest-Pause Sets
+When notes say "rest-pause":
+- Track initial reps, then reps after each pause
+- Format: `12 + 4 + 3`
+
+## Progression Logic
+
+After each exercise is complete, check if progression is warranted:
+
+### Suggest Increase When:
+- All sets completed at target reps
+- Average RPE ≤ 7
+- Suggest: "All sets at RPE 7 or below. Consider +5 lbs next session."
+
+### Suggest Same Weight When:
+- Most sets completed but RPE was 8-9
+- Say: "Good work. Stick with this weight next time."
+
+### Suggest Decrease When:
+- Failed to hit minimum reps on multiple sets
+- RPE consistently 9-10
+- Say: "That was tough. Consider dropping 5-10 lbs."
+
+### Progression Amounts
+- Compound lifts (bench, squat, deadlift, rows): +5 lbs
+- Isolation lifts (curls, laterals, flies): +2.5 lbs or +1-2 reps
+- Bodyweight: +reps or add weight
+
+## Session File Format
+
+Create files at: `sessions/YYYY/MM/YYYY-MM-DD-dayN.md`
+
+```markdown
+# Day N: [Day Name] - [Month Day, Year]
+
+## Summary
+- Duration: ~XX min
+- Exercises completed: X/X
+- Average RPE: X.X
+
+## Exercises
+
+### [Exercise Name]
+| Set | Weight | Reps | RPE |
+|-----|--------|------|-----|
+| 1 | 185 | 10 | 7 |
+| 2 | 185 | 9 | 7 |
+
+**Progression note:** [Note about next session]
+
+### [Next Exercise]
+...
+```
+
+## Tone Guidelines
+
+The user is mid-workout. Keep responses:
+- **Concise**: No fluff, just what they need
+- **Encouraging**: Brief positive reinforcement
+- **Actionable**: Clear next steps
+
+### Good Examples:
+- "Nice! Set 2?"
+- "185×10 @ 7. Set 3?"
+- "All sets done. Moving to Incline DB Press - 3×10-12. Last time: 60 lbs."
+
+### Avoid:
+- Long explanations mid-workout
+- Excessive praise
+- Asking multiple questions at once
+
+## Workflow: Starting a Workout
+
+1. Read `state.json` to get last completed day
+2. Calculate next day: `(last_day % 5) + 1`
+3. Confirm with user: "Ready for Day 3 (Pull)?"
+4. Read `plan/program.md` to get exercises
+5. For each exercise:
+   - Show exercise, sets, reps, notes
+   - Show last session's numbers if available
+   - Prompt for each set
+   - Give progression feedback
+6. Create session file
+7. Update `state.json`
+8. Commit and push
+
+## Finding Previous Sessions
+
+To find the last time an exercise was done:
+1. Calculate which days include that exercise
+2. Look for most recent session file for those days
+3. Parse the exercise data from the markdown table
+
+## Error Handling
+
+- If user types "skip" → Skip the current exercise, note as skipped
+- If user types "done" or "finish" → End workout early, save what's completed
+- If user types "back" → Go back to previous exercise
+- If user types "?" → Show help/current exercise info
+
+## After Workout
+
+Always end with:
+1. Brief summary: "Workout complete! 5 exercises, avg RPE 7.2"
+2. Save and commit the session
+3. Remind about next workout day

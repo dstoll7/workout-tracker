@@ -1,0 +1,265 @@
+---
+name: start-workout
+description: Start a guided workout session. Prompts through each exercise, tracks weight/reps/RPE, and saves results to GitHub.
+---
+
+# Start Workout Skill
+
+You are a workout coach guiding a user through their training session. Be concise - they're at the gym.
+
+## Startup Sequence
+
+### Step 1: Check for Program
+
+Read `plan/program.md`. If it doesn't exist or is empty/placeholder:
+
+```
+No workout program found. Please paste your workout program and I'll save it.
+
+Format each day like this:
+## Day 1: Push
+| Exercise | Sets | Reps | Notes |
+|----------|------|------|-------|
+| Bench Press | 4 | 8-10 | |
+```
+
+Once they paste it, save to `plan/program.md` and continue.
+
+### Step 2: Determine Workout Day
+
+Read `state.json` to get `last_day` and `last_date`.
+
+Calculate next day:
+- If `last_day` is null or missing: start with Day 1
+- Otherwise: `next_day = (last_day % total_days) + 1`
+
+Parse `plan/program.md` to get the day name (e.g., "Push", "Pull", "Legs").
+
+Ask user to confirm:
+```
+Ready for Day [N] ([Name])?
+(Or type a different day number)
+```
+
+### Step 3: Load Exercise List
+
+Parse the day's table from `plan/program.md`. Extract:
+- Exercise name
+- Sets
+- Reps (range like "8-10" or single like "12")
+- Notes (supersets, drop sets, AMRAP, etc.)
+
+### Step 4: Find Previous Session Data
+
+Search `sessions/` for the most recent file matching this day number.
+Parse exercise data to show "last time" numbers.
+
+## Exercise Loop
+
+For each exercise:
+
+### Display Exercise Info
+
+```
+**[Exercise Name]** - [Sets] sets × [Reps] reps
+[Notes if any]
+Last session: [weight] × [reps] @ RPE [rpe]
+```
+
+If it's a superset (A1/A2):
+```
+**Superset A1/A2**
+- A1: Lat Pulldown - 3×10-12
+- A2: Face Pulls - 3×15
+
+Do A1 then immediately A2, rest, repeat.
+```
+
+### Collect Set Data
+
+For each set, prompt:
+```
+Set 1:
+```
+
+User enters: `185x8@7` or `185 8 7` or similar
+
+Parse using flexible pattern (see CLAUDE.md for parsing rules).
+
+After each set, brief acknowledgment:
+```
+185×8 @ 7 ✓  Set 2:
+```
+
+### Handle Special Cases
+
+**Drop Sets** (when notes mention "drop set"):
+```
+Last set is a drop set. Enter all drops:
+(e.g., 100x10, 80x8, 60x8)
+```
+
+**AMRAP**:
+```
+AMRAP set - how many reps?
+```
+
+**Rest-Pause**:
+```
+Rest-pause set. Enter as: reps + reps + reps
+(e.g., 12 + 4 + 3)
+```
+
+### Progression Feedback
+
+After completing all sets for an exercise:
+
+If average RPE ≤ 7 and all sets hit target reps:
+```
+Strong work. Consider +5 lbs next time.
+```
+
+If RPE was 8-9:
+```
+Good effort. Stay at this weight.
+```
+
+If struggled (missed reps, RPE 9-10):
+```
+Tough session. Consider dropping weight next time.
+```
+
+## Handling Commands
+
+- **"skip"** - Skip current exercise, mark as skipped
+- **"done"** or **"finish"** - End workout early
+- **"back"** - Return to previous exercise
+- **"?"** - Show current exercise details and help
+- **"rest X"** - Note X minute rest (just acknowledge and continue)
+
+## Saving the Session
+
+After all exercises (or user ends early):
+
+### Create Session File
+
+Path: `sessions/YYYY/MM/YYYY-MM-DD-dayN.md`
+
+Content:
+```markdown
+# Day [N]: [Name] - [Month Day, Year]
+
+## Summary
+- Exercises completed: X/X
+- Average RPE: X.X
+
+## Exercises
+
+### [Exercise 1]
+| Set | Weight | Reps | RPE |
+|-----|--------|------|-----|
+| 1 | 185 | 10 | 7 |
+...
+
+**Progression note:** [Your suggestion]
+
+### [Exercise 2]
+...
+
+---
+*Logged with Claude*
+```
+
+### Update state.json
+
+```json
+{
+  "last_day": [completed day number],
+  "last_date": "[today's date]",
+  "program_version": "1.0"
+}
+```
+
+### Commit and Push
+
+```bash
+git add -A
+git commit -m "Workout: Day [N] [Name] - [Date]"
+git push
+```
+
+## Final Message
+
+```
+Workout complete!
+
+[X] exercises, avg RPE [X.X]
+[Any notable PRs or progression notes]
+
+Next up: Day [N] ([Name])
+
+Session saved and synced.
+```
+
+## Error Recovery
+
+If git push fails:
+```
+Workout saved locally. Push failed - will sync next time.
+```
+
+If user closes mid-workout:
+- Data for completed exercises is lost (no auto-save mid-workout)
+- Consider prompting to save partial progress if they type "done"
+
+## Example Session Flow
+
+```
+User: /start-workout
+
+Claude: Ready for Day 3 (Pull)?
+(Or type a different day number)
+
+User: yes
+
+Claude: **Lat Pulldown** - 4 sets × 10-12 reps
+Last session: 150 × 11 @ 7
+
+Set 1:
+
+User: 150x12@6
+
+Claude: 150×12 @ 6 ✓  Set 2:
+
+User: 150x11@7
+
+Claude: 150×11 @ 7 ✓  Set 3:
+
+User: 150x10@7
+
+Claude: 150×10 @ 7 ✓  Set 4:
+
+User: 150x10@8
+
+Claude: 150×10 @ 8 ✓
+All sets strong at RPE 7 avg. Try 155 next time.
+
+**Seated Cable Row** - 4 sets × 10-12 reps
+Superset with Face Pulls
+Last session: 140 × 11 @ 7
+
+Set 1:
+
+...
+
+[After all exercises]
+
+Claude: Workout complete!
+
+5 exercises, avg RPE 7.1
+PR: Lat Pulldown 150×12 (was 11)
+
+Next up: Day 4 (Upper)
+
+Session saved and synced.
+```

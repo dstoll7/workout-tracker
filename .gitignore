@@ -1,0 +1,10 @@
+# Sync state (local only)
+.sync-state
+
+# macOS
+.DS_Store
+
+# Editor
+*.swp
+*.swo
+*~
