@@ -15,7 +15,7 @@ workout-tracker/
 ├── sessions/
 │   └── YYYY/
 │       └── MM/
-│           └── YYYY-MM-DD-dayN.md  # Individual workout sessions
+│           └── YYYY-MM-DD-{type}.md  # e.g., 2026-01-21-upper1.md
 ├── state.json                   # Tracks current state (plan, day, date)
 └── .claude/
     └── skills/
@@ -172,7 +172,10 @@ After each exercise is complete, check if progression is warranted:
 
 ## Session File Format
 
-Create files at: `sessions/YYYY/MM/YYYY-MM-DD-dayN.md`
+Create files at: `sessions/YYYY/MM/YYYY-MM-DD-{type}.md`
+
+Workout type short names:
+- upper1, legs1, chestback, legs2, arms
 
 ```markdown
 # Day N: [Day Name] - [Month Day, Year]

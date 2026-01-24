@@ -1,6 +1,7 @@
 # Sync state (local only)
 .sync-state
 .bear-notes
+.synced-files
 
 # macOS
 .DS_Store

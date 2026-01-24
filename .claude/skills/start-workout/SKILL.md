@@ -176,7 +176,8 @@ After all exercises (or user ends early):
 
 ### Create Session File
 
-Path: `sessions/YYYY/MM/YYYY-MM-DD-dayN.md`
+Path: `sessions/YYYY/MM/YYYY-MM-DD-{type}.md`
+Types: upper1, legs1, chestback, legs2, arms
 
 Content:
 ```markdown
