@@ -221,8 +221,29 @@ The user is mid-workout. Keep responses:
 
 1. Read `state.json` to get last completed day
 2. Calculate next day: `(last_day % 5) + 1`
-3. Confirm with user: "Ready for Day 3 (Pull)?"
-4. Read `plan/program.md` to get exercises
+3. Confirm with user: "Ready for Day 3 (Chest and Back)?"
+4. Read `plan/current.md` to get exercises
+
+### Day Selection Shortcuts
+
+Users can specify days flexibly:
+
+| Input | Maps to |
+|-------|---------|
+| `1`, `day 1`, `d1` | Day 1 |
+| `upper 1`, `u1` | Day 1 (Upper Body 1) |
+| `upper 2`, `u2` | Day 3 (Chest and Back) |
+| `upper 3`, `u3` | Day 5 (Arms and Shoulders) |
+| `lower 1`, `l1`, `legs 1` | Day 2 (Legs 1) |
+| `lower 2`, `l2`, `legs 2` | Day 4 (Legs 2) |
+| `chest`, `chestback` | Day 3 |
+| `arms`, `shoulders` | Day 5 |
+
+**Quick reference:**
+```
+Upper days: 1, 3, 5 → upper 1/2/3
+Lower days: 2, 4    → lower 1/2
+```
 5. For each exercise:
    - Show exercise, sets, reps, notes
    - Show last session's numbers if available

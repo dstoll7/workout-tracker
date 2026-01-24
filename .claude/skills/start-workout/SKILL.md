@@ -33,12 +33,39 @@ Calculate next day:
 - If `last_day` is null or missing: start with Day 1
 - Otherwise: `next_day = (last_day % total_days) + 1`
 
-Parse `plan/current.md` to get the day name (e.g., "Push", "Pull", "Legs").
+Parse `plan/current.md` to get the day name (e.g., "Upper Body 1", "Legs 1").
 
 Ask user to confirm:
 ```
 Ready for Day [N] ([Name])?
 (Or type a different day number)
+```
+
+### Day Matching
+
+When user specifies a day, parse flexibly:
+
+**Direct day numbers:**
+- `1`, `day 1`, `d1` → Day 1
+
+**Upper body shortcuts (maps to days 1, 3, 5):**
+- `upper 1`, `upper1`, `u1` → Day 1 (Upper Body 1)
+- `upper 2`, `upper2`, `u2` → Day 3 (Chest and Back)
+- `upper 3`, `upper3`, `u3` → Day 5 (Arms and Shoulders)
+
+**Lower body shortcuts (maps to days 2, 4):**
+- `lower 1`, `lower1`, `l1`, `legs 1`, `legs1` → Day 2 (Legs 1)
+- `lower 2`, `lower2`, `l2`, `legs 2`, `legs2` → Day 4 (Legs 2)
+
+**Name matching (case-insensitive, partial match):**
+- `chest`, `chestback`, `chest and back` → Day 3
+- `arms`, `shoulders` → Day 5
+
+**Mapping table:**
+```
+upper 1 → Day 1    lower 1 → Day 2
+upper 2 → Day 3    lower 2 → Day 4
+upper 3 → Day 5
 ```
 
 ### Step 3: Load Exercise List
