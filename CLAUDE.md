@@ -256,25 +256,44 @@ Upper days: 1, 3, 5 → upper 1/2/3
 Lower days: 2, 4    → lower 1/2
 ```
 
-### Quick-Select Suggestions
+### Smart Suggestions (Evidence-Based)
 
-When prompting for each set, provide numbered options based on previous session:
+The system learns from your data and applies research-backed principles:
 
+**How suggestions are generated:**
+1. Analyze last 2-3 sessions for the exercise
+2. Look at RPE trends, rep completion, weight progression
+3. Apply evidence-based guidelines (see below)
+4. Adapt mid-workout based on current session performance
+
+**Example with smart recommendation:**
 ```
-Set 1 (last: 185×10 @ 7):
-[1] 185×10 @ 7 (same) ← default
-[2] 190×10 @ 7 (+5 lbs)
-[3] 180×10 @ 7 (-5 lbs)
+Set 1 (last 2 sessions: 185×10 @ 6.5 — ready to progress!):
+→ [1] 190×10 (go up!) ← suggested
+  [2] 185×10 (same)
+  [3] 180×10 (lighter)
 ```
 
-**Progression amounts for options:**
-- **Compound exercises** (±5 lbs): Bench, Squat, Deadlift, Row, Press, Pull-ups
-- **Isolation exercises** (±2.5 lbs): Curls, Extensions, Lateral Raises, Flies
+**The arrow (→) marks the smart suggestion.** Press Enter to accept.
+
+**Decision logic:**
+| Pattern | Suggestion |
+|---------|------------|
+| RPE ≤ 6.5, hit top reps | Increase weight |
+| RPE 7-8, hit target reps | Stay same |
+| RPE ≥ 9 or missed reps | Decrease weight |
+| RPE trending up over 3 sessions | Suggest deload |
+
+**Evidence-Based Principles Applied:**
+- **Progressive overload**: Add weight when RPE allows (Schoenfeld 2017)
+- **RPE 7-8 is optimal**: Stopping 2-3 reps from failure maximizes gains/fatigue ratio
+- **Deload detection**: Suggests backing off when fatigue accumulates
+- **Volume tracking**: Warns if approaching maximum recoverable volume
 
 **Input options:**
-- **Press Enter** (empty) → Select option 1 (no typing needed)
-- Type `2` or `3` → Quick-select other options
-- Type custom → `185x8@7` when weight/reps/RPE changes
+- **Press Enter** → Accept the suggested option (marked with →)
+- Type `1`, `2`, or `3` → Select specific option
+- Type custom → `185x8@7` when you want different values
 
 ### Rest Timer
 
