@@ -129,6 +129,42 @@ If struggled (missed reps, RPE 9-10):
 Tough session. Consider dropping weight next time.
 ```
 
+### PR Detection
+
+After each exercise, check `prs.json` for personal records:
+
+1. Read current PRs for this exercise
+2. Compare each set against:
+   - **Best weight at this rep range** (e.g., best 8-rep set)
+   - **Best reps at this weight**
+3. If PR detected, announce briefly:
+   ```
+   PR! 185×8 (was 180×8)
+   ```
+4. Update `prs.json` with new record
+
+Track rep PRs at common ranges: 5, 8, 10, 12, 15 reps.
+
+### PR File Format
+
+```json
+{
+  "records": {
+    "Bench Press": {
+      "best_weight": 185,
+      "best_weight_reps": 8,
+      "best_weight_date": "2026-01-24",
+      "rep_prs": {
+        "8": { "weight": 185, "date": "2026-01-24" }
+      }
+    }
+  },
+  "history": [
+    { "date": "2026-01-24", "exercise": "Bench Press", "type": "8-rep", "old": 180, "new": 185 }
+  ]
+}
+```
+
 ## Handling Commands
 
 - **"skip"** - Skip current exercise, mark as skipped
@@ -138,6 +174,9 @@ Tough session. Consider dropping weight next time.
 - **"rest X"** - Note X minute rest (just acknowledge and continue)
 - **"new plan"** - Start a new workout program (see Plan Management below)
 - **"edit plan"** - Make modifications to current plan
+- **"stats"** or **"summary"** - Show current week's volume summary
+- **"prs"** - Show all current personal records
+- **"progress [exercise]"** - Show history for specific exercise
 
 ## Plan Management
 
@@ -169,6 +208,51 @@ Show current plan and ask what they want to change:
 - Swap exercise order
 
 Make the edit to `plan/current.md` and confirm.
+
+## Stats and Summaries
+
+### When user says "stats" or "summary"
+
+Calculate for current week (Mon-Sun):
+1. Parse all session files from this week
+2. Calculate:
+   - Total workouts
+   - Total sets
+   - Total tonnage (sum of weight × reps)
+   - Sets per muscle group
+
+Display:
+```
+This Week (Jan 20-26):
+- Workouts: 3
+- Total Sets: 87
+- Tonnage: 45,230 lbs
+
+PRs: Bench 185×8
+```
+
+### When user says "prs"
+
+Read `prs.json` and display current records:
+```
+Personal Records:
+- Bench Press: 185×8, 175×10
+- Squat: 225×5, 185×10
+- Deadlift: 275×5
+```
+
+### When user says "progress [exercise]"
+
+Search session files for that exercise and show trend:
+```
+Bench Press (last 4 sessions):
+- Jan 24: 185×8 @ 7
+- Jan 20: 180×8 @ 8
+- Jan 15: 180×8 @ 8
+- Jan 10: 175×9 @ 7
+
+Trend: +10 lbs over 2 weeks
+```
 
 ## Saving the Session
 

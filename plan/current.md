@@ -3,8 +3,8 @@
 ## Day 1: Upper Body 1
 | Exercise | Sets | Reps | Notes |
 |----------|------|------|-------|
-| A1: Dumbbell Bench Press | 1+4 | 12-15 | Superset with A2 |
-| A2: 1 Arm Dumbbell Row | 1+4 | 12-15 | |
+| A1: Dumbbell Bench Press | 4 | 12-15 | Superset with A2 |
+| A2: 1 Arm Dumbbell Row | 4 | 12-15 | |
 | Standing Twist Biceps Curl | 4 | 12-15 | |
 | Rope Triceps Extension | 4 | 12-15 | |
 | Seated Dumbbell Press | 4 | 8-14 | |
@@ -44,8 +44,8 @@
 |----------|------|------|-------|
 | A1: Cable Pull Through | 4 | 7 | Superset with A2 |
 | A2: Romanian Deadlift | 4 | 45 | |
-| B1: Box Squat | 1+4 | 20, then 10 | Superset with B2 |
-| B2: Banded Jump Squat | 1+4 | 20, then 10 | |
+| B1: Box Squat | 4 | 20, then 10 | Superset with B2 |
+| B2: Banded Jump Squat | 4 | 20, then 10 | |
 | Hip Thrusts | 4 | 10 | |
 | Regular Deadlift | 4 | 10 | |
 | Calf Leg Press w/ Plate | 4 | 12-15 | |

@@ -17,6 +17,7 @@ workout-tracker/
 │       └── MM/
 │           └── YYYY-MM-DD-{type}.md  # e.g., 2026-01-21-upper1.md
 ├── state.json                   # Tracks current state (plan, day, date)
+├── prs.json                     # Personal records tracking
 └── .claude/
     └── skills/
         └── start-workout/
@@ -251,3 +252,91 @@ Always end with:
 1. Brief summary: "Workout complete! 5 exercises, avg RPE 7.2"
 2. Save and commit the session
 3. Remind about next workout day
+
+## Personal Records (PRs)
+
+Track PRs in `prs.json`:
+
+```json
+{
+  "records": {
+    "Bench Press": {
+      "best_weight": 185,
+      "best_weight_reps": 8,
+      "best_weight_date": "2026-01-24",
+      "rep_prs": {
+        "5": { "weight": 195, "date": "2026-01-20" },
+        "8": { "weight": 185, "date": "2026-01-24" },
+        "10": { "weight": 175, "date": "2026-01-15" }
+      }
+    }
+  },
+  "history": [
+    { "date": "2026-01-24", "exercise": "Bench Press", "type": "8-rep", "old": 180, "new": 185 }
+  ]
+}
+```
+
+### PR Detection
+
+After each exercise, check if any set beats existing records:
+- **Weight PR**: Heavier weight at same or more reps
+- **Rep PR**: More reps at same or heavier weight (track common rep ranges: 5, 8, 10, 12, 15)
+
+### PR Announcements
+
+When a PR is hit:
+```
+PR! Bench Press: 185×8 (was 180×8)
+```
+
+Keep it brief - user is still working out.
+
+### Estimated 1RM
+
+Calculate estimated 1RM using Epley formula: `weight × (1 + reps/30)`
+
+Useful for tracking strength progress on compound lifts.
+
+## Weekly Volume Summaries
+
+When user asks for stats or at week's end, calculate:
+
+### Volume Metrics
+- **Total sets**: Count of all working sets
+- **Total reps**: Sum of all reps
+- **Tonnage**: Sum of (weight × reps) for each set
+- **Per muscle group**: Chest, Back, Shoulders, Arms, Legs
+
+### Weekly Summary Format
+
+```markdown
+# Week of January 20-26, 2026
+
+## Overview
+- Workouts: 3
+- Total Sets: 87
+- Total Tonnage: 45,230 lbs
+
+## By Muscle Group
+| Muscle | Sets | Tonnage |
+|--------|------|---------|
+| Chest | 16 | 8,400 |
+| Back | 20 | 12,500 |
+| Shoulders | 12 | 3,200 |
+| Legs | 24 | 15,000 |
+| Arms | 15 | 6,130 |
+
+## PRs This Week
+- Bench Press: 185×8 (was 180×8)
+
+## Notes
+- Good consistency this week
+- Consider adding volume to shoulders
+```
+
+### Commands
+
+- **"stats"** or **"summary"** - Show current week's summary
+- **"prs"** - Show all current PRs
+- **"progress [exercise]"** - Show history for specific exercise
