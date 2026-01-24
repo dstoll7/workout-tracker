@@ -35,11 +35,38 @@ Calculate next day:
 
 Parse `plan/current.md` to get the day name (e.g., "Upper Body 1", "Legs 1").
 
-Ask user to confirm:
+Ask user to confirm AND show all exercises for that day:
 ```
 Ready for Day [N] ([Name])?
+
+Exercises:
+1. Exercise Name - Sets × Reps
+2. Exercise Name - Sets × Reps
+   ...
+[X] exercises total
+
 (Or type a different day number)
 ```
+
+**Example:**
+```
+Ready for Day 3 (Chest and Back)?
+
+Exercises:
+1. Flat Barbell Bench Press - 4×6-10
+2. Bent Over T Bar Row - 4×6-10
+3. A1: Dumbbell Upright Row - 6×10-14 (superset)
+   A2: Rear Delt Machine - 6×10-14
+4. Pec Deck Chest Fly - 4×10-12
+5. Incline Dumbbell Bench Press - 4×10-12
+6. Supine Lat Pulldown - 3×10-12
+7. Seated Close Grip Row - 4×15-20
+8 exercises total
+
+(Or type a different day number)
+```
+
+This gives the user a full overview before they commit to the workout.
 
 ### Day Matching
 
@@ -102,28 +129,133 @@ If it's a superset (A1/A2):
 Do A1 then immediately A2, rest, repeat.
 ```
 
+### Evidence-Based Training Principles
+
+Use these research-backed guidelines when making suggestions:
+
+**Progressive Overload (Schoenfeld et al., 2017)**
+- Primary driver of muscle growth
+- Add weight when RPE ≤ 7 and hitting top of rep range
+- Typical progression: 2.5-5 lbs for upper body, 5-10 lbs for lower body
+
+**RPE Guidelines (Helms et al., 2016)**
+- **RPE 6-7**: Could do 3-4 more reps. Ready to increase weight next session.
+- **RPE 8**: Could do 2 more reps. Good working intensity, stay here.
+- **RPE 9**: Could do 1 more rep. Hard but sustainable.
+- **RPE 10**: Max effort. Only for testing, not regular training.
+
+**Optimal Training Intensity (MASS Research Review)**
+- Hypertrophy: RPE 7-9, stopping 1-3 reps from failure
+- Strength: RPE 8-9.5, heavier loads, lower reps
+- Training too close to failure increases fatigue without proportional gains
+
+**Rep Ranges by Goal**
+- Strength: 1-5 reps @ 85%+ 1RM
+- Hypertrophy: 6-12 reps @ 65-85% 1RM (most efficient)
+- Endurance: 12-20+ reps @ <65% 1RM
+- All ranges build muscle if taken close enough to failure
+
+**Volume Landmarks (Dr. Mike Israetel)**
+- MEV (Minimum Effective Volume): ~10 sets/muscle/week
+- MAV (Maximum Adaptive Volume): 15-20 sets/muscle/week
+- MRV (Maximum Recoverable Volume): >20 sets often counterproductive
+
+**Deload Indicators**
+- RPE creeping up at same weight for 2+ weeks
+- Sleep/recovery declining
+- Motivation dropping
+- Every 4-6 weeks of hard training
+
+**When to Suggest Deload:**
+```
+IF avg RPE trending up over 3 sessions at same weight:
+  → Suggest: "Fatigue building. Consider a deload week or drop sets 20%"
+```
+
 ### Collect Set Data
 
-For each set, show what they did last time and prompt:
+For each set, show smart suggestions based on performance history and training science:
+
+**Smart Suggestion Logic:**
+
+Before showing options, analyze the user's history for this exercise:
+1. Look at last 2-3 sessions for this exercise
+2. Calculate average RPE trend
+3. Check if they've been hitting top of rep range
+4. Factor in current session performance (earlier sets today)
+
+**Decision Tree for Default Suggestion:**
+
 ```
-Set 1 (last: 185×10 @ 7):
+IF avg RPE ≤ 6.5 across last session AND hit top of rep range:
+  → Suggest INCREASE as default ("Ready to go up!")
+
+ELSE IF avg RPE ≤ 7 AND hit target reps:
+  → Suggest INCREASE as option, same as default
+
+ELSE IF avg RPE 7-8 AND hit target reps:
+  → Suggest SAME as default ("Solid - lock this in")
+
+ELSE IF avg RPE ≥ 9 OR missed reps:
+  → Suggest DECREASE as default ("Recovery day - drop weight")
+
+ELSE IF first time doing exercise:
+  → No default, ask for input
 ```
 
-If no previous data exists:
+**Display Format - With Smart Recommendation:**
 ```
-Set 1:
+Set 1 (last: 185×10 @ 6):
+→ [1] 190×10 (go up!) ← suggested
+  [2] 185×10 (same)
+  [3] 180×10 (lighter)
 ```
 
-User enters: `185x8@7` or `185 8 7` or similar
+```
+Set 1 (last: 185×8 @ 9):
+  [1] 185×8 (same)
+→ [2] 180×8 (drop it) ← suggested
+  [3] 175×8 (lighter)
+```
+
+**The arrow (→) indicates the smart suggestion.** User presses Enter to accept it.
+
+**Adapting During the Workout:**
+
+After Set 1, use CURRENT session data to adjust suggestions:
+```
+Set 1: User logged 190×8 @ 8 (tried to go up, was hard)
+
+Set 2 suggestion adjusts:
+→ [1] 185×8 (back down) ← suggested based on Set 1
+  [2] 190×8 (stay)
+  [3] 180×8 (lighter)
+```
+
+**Compound exercises** (use ±5 lbs): Bench Press, Squat, Deadlift, Row, Overhead Press, Pull-ups, Dips
+**Isolation exercises** (use ±2.5 lbs): Curls, Extensions, Lateral Raises, Flies, Face Pulls
+
+**User Input:**
+- **Press Enter** → Accept the suggested option (marked with →)
+- Type `1`, `2`, or `3` → Select specific option
+- Type custom: `185x8@7` or `185 8 7`
 
 Parse using flexible pattern (see CLAUDE.md for parsing rules).
 
-After each set, brief acknowledgment with next set's previous data:
+**After each set**, brief acknowledgment, start rest timer, then show next set:
 ```
-185×8 @ 7 ✓  Set 2 (last: 185×9 @ 7):
+185×10 @ 7 ✓
+
+⏱️ Rest: 90s
+[Timer counts down: 89... 88... 87...]
+
+Set 2 (last: 185×9 @ 7):
+[1] 185×9 @ 7 (same) ← default
+[2] 190×9 @ 7 (+5 lbs)
+[3] 180×9 @ 7 (-5 lbs)
 ```
 
-This helps the user know what to aim for and track progress set-by-set.
+This helps users log quickly and track progress set-by-set.
 
 ### Handle Special Cases
 
@@ -143,6 +275,36 @@ AMRAP set - how many reps?
 Rest-pause set. Enter as: reps + reps + reps
 (e.g., 12 + 4 + 3)
 ```
+
+### Rest Timer
+
+After each set (except the last set of an exercise), automatically start a 90-second rest timer:
+
+```
+185×10 @ 7 ✓
+
+⏱️ Rest: 90s
+```
+
+**Timer behavior:**
+- Counts down from 90 seconds
+- Display updates every 10-15 seconds to avoid spam: `75s... 60s... 45s... 30s... 15s...`
+- When timer completes, prompt for next set automatically
+- User can interrupt anytime by entering their next set early
+
+**Timer display format:**
+```
+⏱️ 90s → 75s → 60s → 45s → 30s → 15s → Ready!
+```
+
+**User commands during rest:**
+- **"skip timer"** or just enter next set data - Skip remaining rest time
+- **"rest 120"** - Extend rest to 120 seconds (or any number)
+- **"rest"** - Reset to 90 seconds
+
+**After exercises** (not between sets of same exercise):
+- No automatic timer - user controls when to start next exercise
+- Just show the next exercise info
 
 ### Progression Feedback
 
@@ -201,11 +363,23 @@ Track rep PRs at common ranges: 5, 8, 10, 12, 15 reps.
 
 ## Handling Commands
 
+**Set entry:**
+- **Enter** (empty) - Select default option 1 (same as last time) - NO TYPING
+- **"2"**, **"3"** - Quick-select other options
+- **[weight]x[reps]@[rpe]** - Custom entry (e.g., `185x8@7`)
+
+**Navigation:**
 - **"skip"** - Skip current exercise, mark as skipped
 - **"done"** or **"finish"** - End workout early
 - **"back"** - Return to previous exercise
 - **"?"** - Show current exercise details and help
-- **"rest X"** - Note X minute rest (just acknowledge and continue)
+
+**Rest timer:**
+- **"skip timer"** - Skip remaining rest time (or just enter next set)
+- **"rest"** - Reset timer to 90 seconds
+- **"rest [X]"** - Set custom rest time (e.g., `rest 120` for 2 minutes)
+
+**Other:**
 - **"new plan"** - Start a new workout program (see Plan Management below)
 - **"edit plan"** - Make modifications to current plan
 - **"stats"** or **"summary"** - Show current week's volume summary
@@ -371,35 +545,92 @@ If user closes mid-workout:
 User: /start-workout
 
 Claude: Ready for Day 3 (Chest and Back)?
-(Or type a different day number)
+
+Exercises:
+1. Flat Barbell Bench Press - 4×6-10
+2. Bent Over T Bar Row - 4×6-10
+3. A1: Dumbbell Upright Row - 6×10-14 (superset)
+   A2: Rear Delt Machine - 6×10-14
+4. Pec Deck Chest Fly - 4×10-12
+5. Incline Dumbbell Bench Press - 4×10-12
+6. Supine Lat Pulldown - 3×10-12
+7. Seated Close Grip Row - 4×15-20
+8 exercises total
+
+(Or type a different day)
 
 User: yes
 
-Claude: **Lat Pulldown** - 4 sets × 10-12 reps
+Claude: **Flat Barbell Bench Press** - 4 sets × 6-10 reps
+Pause at bottom
 
-Set 1 (last: 150×11 @ 7):
+Last 2 sessions: 135×10 @ 6, 135×10 @ 6.5 — ready to progress!
 
-User: 150x12@6
+Set 1:
+→ [1] 140×10 (go up!) ← suggested
+  [2] 135×10 (same)
+  [3] 130×10 (lighter)
 
-Claude: 150×12 @ 6 ✓  Set 2 (last: 150×11 @ 7):
+User: [presses Enter]
 
-User: 150x11@7
+Claude: 140×10 ✓ — RPE?
 
-Claude: 150×11 @ 7 ✓  Set 3 (last: 150×10 @ 8):
+User: 8
 
-User: 150x10@7
+Claude: 140×10 @ 8 ✓
 
-Claude: 150×10 @ 7 ✓  Set 4 (last: 150×10 @ 8):
+⏱️ Rest: 90s → 75s → 60s → 45s → 30s → 15s → Ready!
 
-User: 150x10@8
+Set 2 (Set 1 was 140×10 @ 8 — felt heavy):
+→ [1] 140×9 (stay, fewer reps) ← suggested
+  [2] 140×10 (same)
+  [3] 135×10 (drop back)
 
-Claude: 150×10 @ 8 ✓
-All sets strong at RPE 7 avg. Try 155 next time.
+User: 2
 
-**Seated Cable Row** - 4 sets × 10-12 reps
-Superset with Face Pulls
+Claude: 140×10 — RPE?
 
-Set 1 (last: 140×11 @ 7):
+User: 8
+
+Claude: 140×10 @ 8 ✓ Nice grind!
+
+⏱️ Rest: 90s → 75s → 60s → 45s → 30s → 15s → Ready!
+
+Set 3 (consistent @ 8, you've got this):
+→ [1] 140×9 ← suggested
+  [2] 140×10 (push it)
+  [3] 135×10 (drop back)
+
+User: 140x8@9
+
+Claude: 140×8 @ 9 ✓
+
+⏱️ Rest: 90s → 75s → 60s...
+
+Set 4 (last set was tough @ 9):
+→ [1] 135×10 (smart drop) ← suggested
+  [2] 140×8 (stay)
+  [3] 130×10 (lighter)
+
+User: [presses Enter]
+
+Claude: 135×10 — RPE?
+
+User: 7
+
+Claude: 135×10 @ 7 ✓
+Strong session! Hit 140 for 3 sets. Locking in 140×10 as your new baseline.
+
+**Bent Over T Bar Row** - 4 sets × 6-10 reps
+
+Last 3 sessions: 100×10 @ 7, 100×10 @ 7, 100×10 @ 7 — time to progress!
+
+Set 1:
+→ [1] 105×10 (go up!) ← suggested
+  [2] 100×10 (same)
+  [3] 95×10 (lighter)
+
+User: [presses Enter]
 
 ...
 
@@ -407,8 +638,15 @@ Set 1 (last: 140×11 @ 7):
 
 Claude: Workout complete!
 
-5 exercises, avg RPE 7.1
-PR: Lat Pulldown 150×12 (was 11)
+8 exercises, avg RPE 7.5
+
+PRs:
+• Bench Press: 140×10 (was 135×10)
+• T-Bar Row: 105×10 (was 100×10)
+
+Progression notes:
+• Bench: Ready for 140×10 across next session
+• Row: Solid first session at 105, stay here next time
 
 Next up: Day 4 (Legs 2)
 

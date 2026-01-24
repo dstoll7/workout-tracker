@@ -221,7 +221,18 @@ The user is mid-workout. Keep responses:
 
 1. Read `state.json` to get last completed day
 2. Calculate next day: `(last_day % 5) + 1`
-3. Confirm with user: "Ready for Day 3 (Chest and Back)?"
+3. Confirm with user AND show all exercises for the day:
+   ```
+   Ready for Day 3 (Chest and Back)?
+
+   Exercises:
+   1. Flat Barbell Bench Press - 4×6-10
+   2. Bent Over T Bar Row - 4×6-10
+   ...
+   8 exercises total
+
+   (Or type a different day)
+   ```
 4. Read `plan/current.md` to get exercises
 
 ### Day Selection Shortcuts
@@ -244,6 +255,67 @@ Users can specify days flexibly:
 Upper days: 1, 3, 5 → upper 1/2/3
 Lower days: 2, 4    → lower 1/2
 ```
+
+### Smart Suggestions (Evidence-Based)
+
+The system learns from your data and applies research-backed principles:
+
+**How suggestions are generated:**
+1. Analyze last 2-3 sessions for the exercise
+2. Look at RPE trends, rep completion, weight progression
+3. Apply evidence-based guidelines (see below)
+4. Adapt mid-workout based on current session performance
+
+**Example with smart recommendation:**
+```
+Set 1 (last 2 sessions: 185×10 @ 6.5 — ready to progress!):
+→ [1] 190×10 (go up!) ← suggested
+  [2] 185×10 (same)
+  [3] 180×10 (lighter)
+```
+
+**The arrow (→) marks the smart suggestion.** Press Enter to accept.
+
+**Decision logic:**
+| Pattern | Suggestion |
+|---------|------------|
+| RPE ≤ 6.5, hit top reps | Increase weight |
+| RPE 7-8, hit target reps | Stay same |
+| RPE ≥ 9 or missed reps | Decrease weight |
+| RPE trending up over 3 sessions | Suggest deload |
+
+**Evidence-Based Principles Applied:**
+- **Progressive overload**: Add weight when RPE allows (Schoenfeld 2017)
+- **RPE 7-8 is optimal**: Stopping 2-3 reps from failure maximizes gains/fatigue ratio
+- **Deload detection**: Suggests backing off when fatigue accumulates
+- **Volume tracking**: Warns if approaching maximum recoverable volume
+
+**Input options:**
+- **Press Enter** → Accept the suggested option (marked with →)
+- Type `1`, `2`, or `3` → Select specific option
+- Type custom → `185x8@7` when you want different values
+
+### Rest Timer
+
+Automatically start a 90-second rest timer after each set:
+
+```
+185×10 @ 7 ✓
+
+⏱️ Rest: 90s → 75s → 60s → 45s → 30s → 15s → Ready!
+
+Set 2 (last: 185×9 @ 7):
+[1] 185×9 @ 7 (same)
+...
+```
+
+**Timer commands:**
+- Enter next set early to skip remaining rest
+- `rest` - Reset timer to 90 seconds
+- `rest 120` - Set custom rest time (e.g., 120 seconds)
+
+Timer only runs between sets of the same exercise, not between exercises.
+
 5. For each exercise:
    - Show exercise, sets, reps, notes
    - Show last session's numbers if available
@@ -260,12 +332,23 @@ To find the last time an exercise was done:
 2. Look for most recent session file for those days
 3. Parse the exercise data from the markdown table
 
-## Error Handling
+## Commands During Workout
 
-- If user types "skip" → Skip the current exercise, note as skipped
-- If user types "done" or "finish" → End workout early, save what's completed
-- If user types "back" → Go back to previous exercise
-- If user types "?" → Show help/current exercise info
+**Set entry:**
+- `Enter` (empty) → Select option 1 / same as last time (no typing)
+- `2`, `3` → Quick-select other options
+- `185x8@7` → Custom entry when values change (any format works)
+
+**Navigation:**
+- `skip` → Skip current exercise, note as skipped
+- `done` or `finish` → End workout early, save what's completed
+- `back` → Go back to previous exercise
+- `?` → Show help/current exercise info
+
+**Rest timer:**
+- Enter next set → Skip remaining rest time
+- `rest` → Reset timer to 90 seconds
+- `rest [X]` → Set custom rest time (e.g., `rest 120`)
 
 ## After Workout
 
