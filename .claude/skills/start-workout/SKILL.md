@@ -104,7 +104,12 @@ Do A1 then immediately A2, rest, repeat.
 
 ### Collect Set Data
 
-For each set, prompt:
+For each set, show what they did last time and prompt:
+```
+Set 1 (last: 185×10 @ 7):
+```
+
+If no previous data exists:
 ```
 Set 1:
 ```
@@ -113,10 +118,12 @@ User enters: `185x8@7` or `185 8 7` or similar
 
 Parse using flexible pattern (see CLAUDE.md for parsing rules).
 
-After each set, brief acknowledgment:
+After each set, brief acknowledgment with next set's previous data:
 ```
-185×8 @ 7 ✓  Set 2:
+185×8 @ 7 ✓  Set 2 (last: 185×9 @ 7):
 ```
+
+This helps the user know what to aim for and track progress set-by-set.
 
 ### Handle Special Cases
 
@@ -363,27 +370,26 @@ If user closes mid-workout:
 ```
 User: /start-workout
 
-Claude: Ready for Day 3 (Pull)?
+Claude: Ready for Day 3 (Chest and Back)?
 (Or type a different day number)
 
 User: yes
 
 Claude: **Lat Pulldown** - 4 sets × 10-12 reps
-Last session: 150 × 11 @ 7
 
-Set 1:
+Set 1 (last: 150×11 @ 7):
 
 User: 150x12@6
 
-Claude: 150×12 @ 6 ✓  Set 2:
+Claude: 150×12 @ 6 ✓  Set 2 (last: 150×11 @ 7):
 
 User: 150x11@7
 
-Claude: 150×11 @ 7 ✓  Set 3:
+Claude: 150×11 @ 7 ✓  Set 3 (last: 150×10 @ 8):
 
 User: 150x10@7
 
-Claude: 150×10 @ 7 ✓  Set 4:
+Claude: 150×10 @ 7 ✓  Set 4 (last: 150×10 @ 8):
 
 User: 150x10@8
 
@@ -392,9 +398,8 @@ All sets strong at RPE 7 avg. Try 155 next time.
 
 **Seated Cable Row** - 4 sets × 10-12 reps
 Superset with Face Pulls
-Last session: 140 × 11 @ 7
 
-Set 1:
+Set 1 (last: 140×11 @ 7):
 
 ...
 
@@ -405,7 +410,7 @@ Claude: Workout complete!
 5 exercises, avg RPE 7.1
 PR: Lat Pulldown 150×12 (was 11)
 
-Next up: Day 4 (Upper)
+Next up: Day 4 (Legs 2)
 
 Session saved and synced.
 ```
