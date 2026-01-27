@@ -1,4 +1,15 @@
 {
-  "records": {},
-  "history": []
+  "records": {
+    "Rope Triceps Extension": {
+      "best_weight": 120,
+      "best_weight_reps": 12,
+      "best_weight_date": "2026-01-27",
+      "rep_prs": {
+        "12": { "weight": 120, "date": "2026-01-27" }
+      }
+    }
+  },
+  "history": [
+    { "date": "2026-01-27", "exercise": "Rope Triceps Extension", "type": "12-rep", "old": 100, "new": 120 }
+  ]
 }
