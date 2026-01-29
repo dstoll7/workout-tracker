@@ -22,12 +22,12 @@
 **A1: Dumbbell Upright Row**
 | Sets | Weight | Reps |
 |------|--------|------|
-| 6 | 80 | 12 |
+| 6 | 25 | 12 |
 
 **A2: Rear Delt Machine**
 | Sets | Weight | Reps |
 |------|--------|------|
-| 6 | 25 | 10 |
+| 6 | 80 | 10 |
 
 ### Pec Deck Chest Fly
 | Sets | Weight | Reps |
